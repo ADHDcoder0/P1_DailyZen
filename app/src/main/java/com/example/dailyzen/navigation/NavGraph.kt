@@ -26,6 +26,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.dailyzen.feature.analytics.ui.AnalyticsScreen
+import com.example.dailyzen.feature.analytics.ui.AnalyticsViewModel
 import com.example.dailyzen.feature.analytics.ui.MoodTrendsScreen
 import com.example.dailyzen.feature.analytics.ui.MoodTrendsUiState
 import com.example.dailyzen.feature.focus.ui.FocusScreen
@@ -103,7 +105,20 @@ fun SetupNavGraph(
             )
         }
         composable(DailyZenRoute.Analytics) {
-            RouteStubScreen(title = "Analytics")
+            val vm: AnalyticsViewModel = viewModel()
+            val state by vm.uiState.collectAsState()
+            AnalyticsScreen(
+                uiState = state,
+                onSelectTab = vm::selectTab,
+                onSelectRange = vm::selectRange,
+                onPreviousYear = vm::previousYear,
+                onNextYear = vm::nextYear,
+                onSelectHeatmapMode = vm::selectHeatmapMode,
+                onSelectDayCell = vm::selectDayCell,
+                onDismissDaySheet = vm::dismissDaySheet,
+                onOpenTimeline = { navController.navigate(DailyZenRoute.Timeline) },
+                onOpenMoodTrends = { navController.navigate(DailyZenRoute.MoodTrends) },
+            )
         }
         composable(DailyZenRoute.Focus) {
             val vm: FocusViewModel = viewModel()
