@@ -34,6 +34,10 @@ import com.example.dailyzen.feature.focus.ui.FocusScreen
 import com.example.dailyzen.feature.focus.ui.FocusViewModel
 import com.example.dailyzen.feature.focus.ui.SessionCompleteScreen
 import com.example.dailyzen.feature.focus.ui.SessionCompleteUiState
+import com.example.dailyzen.feature.habits.ui.HabitPlannerItem
+import com.example.dailyzen.feature.habits.ui.HabitWeekdays
+import com.example.dailyzen.feature.habits.ui.HabitsScreen
+import com.example.dailyzen.feature.habits.ui.HabitsUiState
 import com.example.dailyzen.feature.home.ui.HomeScreen
 import com.example.dailyzen.feature.home.ui.HomeViewModel
 import com.example.dailyzen.feature.journal.ui.DailyTimelineScreen
@@ -43,6 +47,10 @@ import com.example.dailyzen.feature.journal.ui.JournalTab
 import com.example.dailyzen.feature.journal.ui.JournalViewModel
 import com.example.dailyzen.feature.journal.ui.ReflectionScreen
 import com.example.dailyzen.feature.journal.ui.WriteJournalScreen
+import com.example.dailyzen.feature.todo.ui.TaskPriority
+import com.example.dailyzen.feature.todo.ui.TasksScreen
+import com.example.dailyzen.feature.todo.ui.TasksUiState
+import com.example.dailyzen.feature.todo.ui.TodoItemUi
 import com.example.dailyzen.ui.components.DailyZenBackground
 import com.example.dailyzen.ui.components.ReflectionPeriod
 import com.example.dailyzen.ui.theme.DailyZenMotion
@@ -269,15 +277,101 @@ fun SetupNavGraph(
             )
         }
         composable(DailyZenRoute.Habits) {
-            RouteStubScreen(
-                title = "Habits",
+            var habitsState by remember { mutableStateOf(HabitsUiState()) }
+            HabitsScreen(
+                uiState = habitsState,
                 onBack = { navController.popBackStack() },
+                onOpenHabit = { habitsState = habitsState.copy(selectedHabit = it) },
+                onCloseDetail = { habitsState = habitsState.copy(selectedHabit = null) },
+                onNewHabit = {
+                    habitsState = habitsState.copy(
+                        showEditorSheet = true,
+                        editingId = null,
+                        draftTitle = "",
+                        draftDays = HabitWeekdays,
+                    )
+                },
+                onEditHabit = { habit ->
+                    habitsState = habitsState.copy(
+                        showEditorSheet = true,
+                        editingId = habit.id,
+                        draftTitle = habit.title,
+                        draftDays = habit.days,
+                    )
+                },
+                onDraftTitleChange = { habitsState = habitsState.copy(draftTitle = it) },
+                onToggleDraftDay = { day ->
+                    val next = if (day in habitsState.draftDays) {
+                        habitsState.draftDays - day
+                    } else {
+                        habitsState.draftDays + day
+                    }
+                    habitsState = habitsState.copy(draftDays = next)
+                },
+                onSaveHabit = {
+                    val editingId = habitsState.editingId
+                    val updatedList = if (editingId == null) {
+                        habitsState.habits + HabitPlannerItem(
+                            id = System.currentTimeMillis().toString(),
+                            title = habitsState.draftTitle.trim(),
+                            days = habitsState.draftDays,
+                        )
+                    } else {
+                        habitsState.habits.map {
+                            if (it.id == editingId) it.copy(title = habitsState.draftTitle.trim(), days = habitsState.draftDays)
+                            else it
+                        }
+                    }
+                    habitsState = habitsState.copy(
+                        habits = updatedList,
+                        selectedHabit = updatedList.find { it.id == editingId },
+                        showEditorSheet = false,
+                    )
+                },
+                onDeleteHabit = { id ->
+                    habitsState = habitsState.copy(
+                        habits = habitsState.habits.filterNot { it.id == id },
+                        selectedHabit = null,
+                    )
+                },
+                onDismissEditor = { habitsState = habitsState.copy(showEditorSheet = false) },
             )
         }
         composable(DailyZenRoute.Tasks) {
-            RouteStubScreen(
-                title = "To-do Planner",
+            var tasksState by remember { mutableStateOf(TasksUiState()) }
+            TasksScreen(
+                uiState = tasksState,
                 onBack = { navController.popBackStack() },
+                onToggleTask = { id ->
+                    tasksState = tasksState.copy(
+                        tasks = tasksState.tasks.map { if (it.id == id) it.copy(done = !it.done) else it }
+                    )
+                },
+                onDeleteTask = { id ->
+                    tasksState = tasksState.copy(
+                        tasks = tasksState.tasks.filterNot { it.id == id }
+                    )
+                },
+                onNewTask = {
+                    tasksState = tasksState.copy(
+                        showEditorSheet = true,
+                        draftTitle = "",
+                        draftPriority = TaskPriority.Normal,
+                    )
+                },
+                onDraftTitleChange = { tasksState = tasksState.copy(draftTitle = it) },
+                onDraftPriorityChange = { tasksState = tasksState.copy(draftPriority = it) },
+                onSaveTask = {
+                    tasksState = tasksState.copy(
+                        tasks = tasksState.tasks + TodoItemUi(
+                            id = System.currentTimeMillis().toString(),
+                            title = tasksState.draftTitle.trim(),
+                            priority = tasksState.draftPriority,
+                        ),
+                        showEditorSheet = false,
+                    )
+                },
+                onDismissEditor = { tasksState = tasksState.copy(showEditorSheet = false) },
             )
         }
         composable(DailyZenRoute.AppBlocklist) {
