@@ -49,6 +49,8 @@ import com.example.dailyzen.feature.journal.ui.JournalTab
 import com.example.dailyzen.feature.journal.ui.JournalViewModel
 import com.example.dailyzen.feature.journal.ui.ReflectionScreen
 import com.example.dailyzen.feature.journal.ui.WriteJournalScreen
+import com.example.dailyzen.feature.settings.ui.SettingsScreen
+import com.example.dailyzen.feature.settings.ui.SettingsUiState
 import com.example.dailyzen.feature.todo.ui.TaskPriority
 import com.example.dailyzen.feature.todo.ui.TasksScreen
 import com.example.dailyzen.feature.todo.ui.TasksUiState
@@ -394,7 +396,18 @@ fun SetupNavGraph(
             )
         }
         composable(DailyZenRoute.Settings) {
-            RouteStubScreen(title = "Settings")
+            var settingsState by remember { mutableStateOf(SettingsUiState()) }
+            SettingsScreen(
+                uiState = settingsState,
+                onNameChange = { settingsState = settingsState.copy(userName = it) },
+                onGoalMinutesChange = { settingsState = settingsState.copy(dailyGoalMinutes = it) },
+                onToggleDnd = { settingsState = settingsState.copy(dndEnabled = it) },
+                onToggleReminders = { settingsState = settingsState.copy(remindersEnabled = it) },
+                onToggleReduceMotion = { settingsState = settingsState.copy(reduceMotion = it) },
+                onTogglePlainBackground = { settingsState = settingsState.copy(plainBackground = it) },
+                onOpenBlocklist = { navController.navigate(DailyZenRoute.AppBlocklist) },
+                onOpenOnboarding = { navController.navigate(DailyZenRoute.Welcome) },
+            )
         }
         composable(DailyZenRoute.Welcome) {
             RouteStubScreen(title = "Welcome", showAmbientGlow = true)
