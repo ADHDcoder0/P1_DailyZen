@@ -4,14 +4,14 @@ Branch: `agent/ui`
 Scope: Release 1 UI foundation & components (Tasks 1–7)
 
 ## Done
-- **Task 1 — Theme (`ui/theme/`)**: Implemented `Color.kt`, `Type.kt`, `Shape.kt`, `Spacing.kt`, `Motion.kt`, and `Theme.kt` mapped to `MaterialTheme` (`DailyZenTheme`, `DailyZenThemeTokens`).
-- **Task 2 — Surfaces (`ui/components/Surfaces.kt`)**: Implemented `DailyZenBackground` (with optional `isEditorial` near-black mode and `showAmbientGlow`), `AmbientGlow` (respecting `reducedMotion`), `GlassSurface` (RenderEffect blur on API 31+ on background layer only, opaque fallback below API 31), and `GradientSurface`. Verified with `./gradlew assembleDebug`.
+- **Task 1 — Theme (`ui/theme/`)**: Implemented `Color.kt`, `Type.kt`, `Shape.kt`, `Spacing.kt`, `Motion.kt`, and `Theme.kt` mapped to `MaterialTheme`.
+- **Task 2 — Surfaces (`ui/components/Surfaces.kt`)**: Implemented `DailyZenBackground`, `AmbientGlow`, `GlassSurface` (API 31+ blur / opaque fallback), and `GradientSurface`.
+- **Task 3 — Navigation Bar (`ui/components/FloatingBottomBar.kt`)**: Implemented `FloatingBottomBar` with Home · Analytics · Focus (raised coral center, "In focus" when running) · Journal · Settings, glass pill styling, and reduced-motion press feedback. Verified with `./gradlew assembleDebug`.
 
 ## In Progress
-- **Task 3 — Navigation Bar**: `FloatingBottomBar` (Home, Analytics, Focus raised center, Journal, Settings).
+- **Task 4 — Focus & Tabs**: `FocusTimerRing` and `SegmentedTabBar`.
 
 ## Next
-- Task 4: `FocusTimerRing` and `SegmentedTabBar`
 - Task 5: `MoodSelector`, `DateSelector`, `JournalEntryCard`, `ReflectionCard`
 - Task 6: `InsightMetricCard` and `ActivityHeatmap`
 - Task 7: Component preview gallery screen
