@@ -12,14 +12,20 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.dailyzen.feature.home.ui.HomeScreen
+import com.example.dailyzen.feature.home.ui.HomeViewModel
 import com.example.dailyzen.ui.components.DailyZenBackground
+import com.example.dailyzen.ui.components.ReflectionPeriod
 import com.example.dailyzen.ui.theme.DailyZenMotion
 import com.example.dailyzen.ui.theme.DailyZenSpacing
 import com.example.dailyzen.ui.theme.DailyZenThemeTokens
@@ -53,7 +59,30 @@ fun SetupNavGraph(
         },
     ) {
         composable(DailyZenRoute.Home) {
-            RouteStubScreen(title = "Home", showAmbientGlow = true)
+            val vm: HomeViewModel = viewModel()
+            val state by vm.uiState.collectAsState()
+            HomeScreen(
+                uiState = state,
+                onSelectDay = vm::selectDay,
+                onOpenTimeline = { navController.navigate(DailyZenRoute.Timeline) },
+                onOpenMoodCheckIn = vm::openMoodSheet,
+                onDismissMoodSheet = vm::dismissMoodSheet,
+                onSelectCheckInMood = vm::setCheckInMood,
+                onChangeCheckInNote = vm::setCheckInNote,
+                onSaveMoodCheckIn = vm::saveMoodCheckIn,
+                onOpenReflection = { period ->
+                    val name = if (period == ReflectionPeriod.Morning) "Morning" else "Evening"
+                    navController.navigate(DailyZenRoute.reflection(name))
+                },
+                onOpenJournalPrompt = { prompt ->
+                    navController.navigate(DailyZenRoute.write(prompt))
+                },
+                onOpenFocus = { navController.navigate(DailyZenRoute.Focus) },
+                onToggleHabit = vm::toggleHabit,
+                onOpenHabits = { navController.navigate(DailyZenRoute.Habits) },
+                onToggleTask = vm::toggleTask,
+                onOpenTasks = { navController.navigate(DailyZenRoute.Tasks) },
+            )
         }
         composable(DailyZenRoute.Analytics) {
             RouteStubScreen(title = "Analytics")
