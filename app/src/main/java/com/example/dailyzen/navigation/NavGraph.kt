@@ -26,12 +26,16 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.dailyzen.feature.analytics.ui.MoodTrendsScreen
+import com.example.dailyzen.feature.analytics.ui.MoodTrendsUiState
 import com.example.dailyzen.feature.focus.ui.FocusScreen
 import com.example.dailyzen.feature.focus.ui.FocusViewModel
 import com.example.dailyzen.feature.focus.ui.SessionCompleteScreen
 import com.example.dailyzen.feature.focus.ui.SessionCompleteUiState
 import com.example.dailyzen.feature.home.ui.HomeScreen
 import com.example.dailyzen.feature.home.ui.HomeViewModel
+import com.example.dailyzen.feature.journal.ui.DailyTimelineScreen
+import com.example.dailyzen.feature.journal.ui.DailyTimelineUiState
 import com.example.dailyzen.feature.journal.ui.JournalListScreen
 import com.example.dailyzen.feature.journal.ui.JournalTab
 import com.example.dailyzen.feature.journal.ui.JournalViewModel
@@ -231,14 +235,21 @@ fun SetupNavGraph(
             )
         }
         composable(DailyZenRoute.Timeline) {
-            RouteStubScreen(
-                title = "Daily Timeline",
+            var timelineState by remember { mutableStateOf(DailyTimelineUiState()) }
+            DailyTimelineScreen(
+                uiState = timelineState,
+                onSelectRange = { timelineState = timelineState.copy(range = it) },
+                onPreviousPeriod = {},
+                onNextPeriod = {},
                 onBack = { navController.popBackStack() },
             )
         }
         composable(DailyZenRoute.MoodTrends) {
-            RouteStubScreen(
-                title = "Mood Trends",
+            var moodTrendsState by remember { mutableStateOf(MoodTrendsUiState()) }
+            MoodTrendsScreen(
+                uiState = moodTrendsState,
+                onPreviousYear = { moodTrendsState = moodTrendsState.copy(year = moodTrendsState.year - 1) },
+                onNextYear = { moodTrendsState = moodTrendsState.copy(year = moodTrendsState.year + 1) },
                 onBack = { navController.popBackStack() },
             )
         }
