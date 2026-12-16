@@ -4,13 +4,13 @@ Branch: `agent/ui`
 Scope: Release 1 UI foundation & components (Tasks 1–7)
 
 ## Done
-- **Task 1 — Theme (`ui/theme/`)**: Implemented `Color.kt` (`DailyZenColorPalette` + `LocalDailyZenColors`), `Type.kt` (`DailyZenTypography` with tabular numerals; `DmSansFontFamily` using `FontFamily.SansSerif` fallback), `Shape.kt` (`DailyZenShapes` & `DailyZenRadii`), `Spacing.kt` (`DailyZenSpacing`), `Motion.kt` (`DailyZenMotion` + `rememberSystemReducedMotion`), and `Theme.kt` (`DailyZenTheme`, `DailyZenThemeTokens`). Legacy color/typography tokens preserved for existing unedited files. Verified with `./gradlew assembleDebug`.
+- **Task 1 — Theme (`ui/theme/`)**: Implemented `Color.kt`, `Type.kt`, `Shape.kt`, `Spacing.kt`, `Motion.kt`, and `Theme.kt` mapped to `MaterialTheme` (`DailyZenTheme`, `DailyZenThemeTokens`).
+- **Task 2 — Surfaces (`ui/components/Surfaces.kt`)**: Implemented `DailyZenBackground` (with optional `isEditorial` near-black mode and `showAmbientGlow`), `AmbientGlow` (respecting `reducedMotion`), `GlassSurface` (RenderEffect blur on API 31+ on background layer only, opaque fallback below API 31), and `GradientSurface`. Verified with `./gradlew assembleDebug`.
 
 ## In Progress
-- **Task 2 — Surfaces**: `DailyZenBackground`, `AmbientGlow`, `GlassSurface` (blur on API 31+, opaque fallback below).
+- **Task 3 — Navigation Bar**: `FloatingBottomBar` (Home, Analytics, Focus raised center, Journal, Settings).
 
 ## Next
-- Task 3: `FloatingBottomBar`
 - Task 4: `FocusTimerRing` and `SegmentedTabBar`
 - Task 5: `MoodSelector`, `DateSelector`, `JournalEntryCard`, `ReflectionCard`
 - Task 6: `InsightMetricCard` and `ActivityHeatmap`
