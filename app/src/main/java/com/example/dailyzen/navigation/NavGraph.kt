@@ -1,92 +1,176 @@
 package com.example.dailyzen.navigation
 
-import android.R.attr.logo
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.dailyzen.Page.DailyPages
-import com.example.dailyzen.R
-import com.example.dailyzen.data.model.DailyList
-import com.example.dailyzen.data.model.JournalList
-import com.example.dailyzen.data.model.habitList
-import com.example.dailyzen.ui.components.Journal
-import com.example.dailyzen.ui.screens.Settings
-import com.example.dailyzen.ui.screens.Analytics
-import com.example.dailyzen.ui.screens.DashBoard
-import com.example.dailyzen.ui.screens.DetailsPage
-import com.example.dailyzen.ui.screens.JournalPage
-import com.example.dailyzen.ui.screens.Pomodoro
-
+import com.example.dailyzen.ui.components.DailyZenBackground
+import com.example.dailyzen.ui.theme.DailyZenMotion
+import com.example.dailyzen.ui.theme.DailyZenSpacing
+import com.example.dailyzen.ui.theme.DailyZenThemeTokens
 
 @Composable
 fun SetupNavGraph(
-    navController: NavHostController
+    navController: NavHostController,
+    startDestination: String = DailyZenRoute.Home,
 ) {
+    val reducedMotion = DailyZenThemeTokens.reducedMotion
+    val navDuration = DailyZenMotion.duration(DailyZenMotion.navigationMs, reducedMotion)
+
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route
+        startDestination = startDestination,
+        enterTransition = {
+            fadeIn(animationSpec = tween(navDuration)) +
+                slideInVertically(
+                    animationSpec = tween(navDuration),
+                    initialOffsetY = { if (reducedMotion) 0 else it / 24 },
+                )
+        },
+        exitTransition = {
+            fadeOut(animationSpec = tween(navDuration))
+        },
+        popEnterTransition = {
+            fadeIn(animationSpec = tween(navDuration))
+        },
+        popExitTransition = {
+            fadeOut(animationSpec = tween(navDuration))
+        },
     ) {
+        composable(DailyZenRoute.Home) {
+            RouteStubScreen(title = "Home", showAmbientGlow = true)
+        }
+        composable(DailyZenRoute.Analytics) {
+            RouteStubScreen(title = "Analytics")
+        }
+        composable(DailyZenRoute.Focus) {
+            RouteStubScreen(title = "Focus", showAmbientGlow = true)
+        }
         composable(
-            route = Screen.Home.route
+            route = DailyZenRoute.SessionComplete,
+            arguments = listOf(
+                navArgument("elapsedSeconds") { type = NavType.IntType },
+                navArgument("modeLabel") { type = NavType.StringType },
+            ),
         ) {
-            DashBoard(navController)
+            RouteStubScreen(
+                title = "Session Complete",
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(DailyZenRoute.Journal) {
+            RouteStubScreen(title = "Journal", isEditorial = true)
         }
         composable(
-            route = Screen.Analytics.route
+            route = DailyZenRoute.Write,
+            arguments = listOf(
+                navArgument("prompt") {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+            ),
         ) {
-            Analytics(navController)
-        }
-        composable(Screen.Settings.route) {
-            Settings()
-        }
-        composable(Screen.Pomodoro.route) {
-            Pomodoro()
-        }
-        composable(Screen.Journal.route) {
-            JournalPage( navController = navController)
+            RouteStubScreen(
+                title = "Write",
+                isEditorial = true,
+                onBack = { navController.popBackStack() },
+            )
         }
         composable(
-            route = Screen.Details.route,
-            arguments = listOf(navArgument("habitId") { type = NavType.IntType })
-        )
-        { backStackEntry ->
-            val habitId = backStackEntry.arguments?.getInt("habitId")
-            val habit = habitList.find { it.id == habitId }
-
-            if (habit != null) {
-                DetailsPage(title = habit.title, percent = habit.percent, Max = habit.Max)
-            }
-
-
+            route = DailyZenRoute.Reflection,
+            arguments = listOf(navArgument("period") { type = NavType.StringType }),
+        ) {
+            RouteStubScreen(
+                title = "Reflection",
+                isEditorial = true,
+                onBack = { navController.popBackStack() },
+            )
         }
-        composable(
-            route = Screen.JournalDaily.route,
-            arguments = listOf(navArgument("journalId") { type = NavType.IntType })
-        )
-        { backStackEntry ->
-            val journalId = backStackEntry.arguments?.getInt("journalId")
-            val journal = JournalList.find { it.id == journalId }
-
-            if (journal != null) {
-                Journal(journal.date, journal.day, journal.month, journal.content, journal.title)
-            }
-
-
+        composable(DailyZenRoute.Timeline) {
+            RouteStubScreen(
+                title = "Daily Timeline",
+                onBack = { navController.popBackStack() },
+            )
         }
-        composable(
-            route = Screen.DetailsH.route,
-            arguments = listOf(navArgument("dailyId") { type = NavType.IntType })
-        )
-        { backStackEntry ->
-            val dailyId = backStackEntry.arguments?.getInt("dailyId")
-            val daily = DailyList.find { it.id == dailyId }
+        composable(DailyZenRoute.MoodTrends) {
+            RouteStubScreen(
+                title = "Mood Trends",
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(DailyZenRoute.Habits) {
+            RouteStubScreen(
+                title = "Habits",
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(DailyZenRoute.Tasks) {
+            RouteStubScreen(
+                title = "To-do Planner",
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(DailyZenRoute.AppBlocklist) {
+            RouteStubScreen(
+                title = "App Blocklist",
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(DailyZenRoute.Settings) {
+            RouteStubScreen(title = "Settings")
+        }
+        composable(DailyZenRoute.Welcome) {
+            RouteStubScreen(title = "Welcome", showAmbientGlow = true)
+        }
+    }
+}
 
-            if (daily != null) {
-                DetailsPage(title = daily.title, percent = daily.percent, Max = daily.Max)
+@Composable
+private fun RouteStubScreen(
+    title: String,
+    isEditorial: Boolean = false,
+    showAmbientGlow: Boolean = false,
+    onBack: (() -> Unit)? = null,
+) {
+    val colors = DailyZenThemeTokens.colors
+    DailyZenBackground(
+        isEditorial = isEditorial,
+        showAmbientGlow = showAmbientGlow,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(DailyZenSpacing.screenHorizontal),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineLarge,
+                color = colors.textPrimary,
+            )
+            if (onBack != null) {
+                Button(
+                    onClick = onBack,
+                    modifier = Modifier.padding(top = DailyZenSpacing.md),
+                ) {
+                    Text("Back")
+                }
             }
         }
     }
