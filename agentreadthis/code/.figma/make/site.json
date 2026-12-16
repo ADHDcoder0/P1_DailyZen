@@ -1,0 +1,10 @@
+{
+  "description": "Build focus routines, track moods and habits, journal daily, and explore personal trends with a calming toolkit for productivity and self-reflection.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
