@@ -7,13 +7,13 @@ Scope: Release 1 UI foundation & components (Tasks 1–7)
 - **Task 1 — Theme (`ui/theme/`)**: `Color.kt`, `Type.kt`, `Shape.kt`, `Spacing.kt`, `Motion.kt`, `Theme.kt`.
 - **Task 2 — Surfaces (`ui/components/Surfaces.kt`)**: `DailyZenBackground`, `AmbientGlow`, `GlassSurface`, `GradientSurface`.
 - **Task 3 — Navigation Bar (`ui/components/FloatingBottomBar.kt`)**: `FloatingBottomBar` with raised coral Focus center button.
-- **Task 4 — Focus & Tabs (`ui/components/FocusTimerRing.kt`, `SegmentedTabBar.kt`)**: 300-unit coral `FocusTimerRing` (recessed fill, halo, tabular numerals, paused state) and `SegmentedTabBar` (16dp container, 12dp segments, reduced-motion support). Verified with `./gradlew assembleDebug`.
+- **Task 4 — Focus & Tabs (`ui/components/FocusTimerRing.kt`, `SegmentedTabBar.kt`)**: `FocusTimerRing` and `SegmentedTabBar`.
+- **Task 5 — Journal & Home Cards (`MoodSelector.kt`, `DateSelector.kt`, `JournalEntryCard.kt`, `ReflectionCard.kt`)**: 5-level `Canvas` `MoodSelector` with spring lift, `DateSelector` (API 24+ `Calendar`), editorial `JournalEntryCard`, and `ReflectionCard` (Morning/Evening). Verified with `./gradlew assembleDebug`.
 
 ## In Progress
-- **Task 5 — Journal & Home Cards**: `MoodSelector`, `DateSelector`, `JournalEntryCard`, `ReflectionCard`.
+- **Task 6 — Analytics**: `InsightMetricCard` and `ActivityHeatmap` (Focus/Mood/Habits modes).
 
 ## Next
-- Task 6: `InsightMetricCard` and `ActivityHeatmap`
 - Task 7: Component preview gallery screen
 
 ## Notes / Discrepancies Observed
