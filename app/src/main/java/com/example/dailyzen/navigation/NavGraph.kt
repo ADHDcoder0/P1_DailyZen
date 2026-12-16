@@ -29,6 +29,8 @@ import androidx.navigation.navArgument
 import com.example.dailyzen.feature.analytics.ui.AnalyticsScreen
 import com.example.dailyzen.feature.analytics.ui.AnalyticsViewModel
 import com.example.dailyzen.feature.analytics.ui.MoodTrendsScreen
+import com.example.dailyzen.feature.appblocking.ui.AppBlocklistScreen
+import com.example.dailyzen.feature.appblocking.ui.AppBlocklistUiState
 import com.example.dailyzen.feature.analytics.ui.MoodTrendsUiState
 import com.example.dailyzen.feature.focus.ui.FocusScreen
 import com.example.dailyzen.feature.focus.ui.FocusViewModel
@@ -375,9 +377,20 @@ fun SetupNavGraph(
             )
         }
         composable(DailyZenRoute.AppBlocklist) {
-            RouteStubScreen(
-                title = "App Blocklist",
+            var blockState by remember { mutableStateOf(AppBlocklistUiState()) }
+            AppBlocklistScreen(
+                uiState = blockState,
                 onBack = { navController.popBackStack() },
+                onSelectScheduleMode = { blockState = blockState.copy(scheduleMode = it) },
+                onRequestUsageAccess = { blockState = blockState.copy(hasUsageAccess = !blockState.hasUsageAccess) },
+                onRequestOverlayPermission = { blockState = blockState.copy(hasOverlayPermission = !blockState.hasOverlayPermission) },
+                onToggleApp = { pkg ->
+                    blockState = blockState.copy(
+                        apps = blockState.apps.map {
+                            if (it.packageName == pkg) it.copy(isBlocked = !it.isBlocked) else it
+                        }
+                    )
+                },
             )
         }
         composable(DailyZenRoute.Settings) {

@@ -11,12 +11,12 @@ Scope: Release 1 full UI reimplementation (Tasks 1–12)
 - **Task 5 — Journal, Write, Reflection (`feature/journal/ui/`)**
 - **Task 6 — Daily Timeline + Mood Trends**
 - **Task 7 — Analytics (`feature/analytics/ui/AnalyticsScreen.kt`)**
-- **Task 8 — Habits & To-do Planner (`feature/habits/ui/HabitsScreen.kt`, `feature/todo/ui/TasksScreen.kt`)**: Habit list/detail/editor with weekday chips and streak metrics; Tasks list (active/completed) + editor with priority selector. Verified with `./gradlew assembleDebug`.
+- **Task 8 — Habits & To-do Planner (`feature/habits/ui/`, `feature/todo/ui/`)**
+- **Task 9 — App Blocklist (`feature/appblocking/ui/AppBlocklistScreen.kt`)**: Release 1 best-effort blocking disclosure, schedule mode, Usage Access & Overlay permission cards, and per-app toggle list. Verified with `./gradlew assembleDebug`.
 
 ## In Progress
-- **Task 9 — App Blocklist (`feature/appblocking/ui/`)**: Release 1 app blocklist screen with best-effort blocking disclosure, permission status cards (Usage access & Display over other apps), and per-app toggle list.
+- **Task 10 — Settings (`feature/settings/ui/`)**: Profile name, focus defaults, reminders, reflection prompt links, reduced motion toggle, DND toggle, app blocklist & permissions links, replay onboarding.
 
 ## Next
-- Task 10: Settings
 - Task 11: Onboarding / Welcome
 - Task 12: Final pass & gallery update
