@@ -442,39 +442,3 @@ fun SetupNavGraph(
         }
     }
 }
-
-@Composable
-private fun RouteStubScreen(
-    title: String,
-    isEditorial: Boolean = false,
-    showAmbientGlow: Boolean = false,
-    onBack: (() -> Unit)? = null,
-) {
-    val colors = DailyZenThemeTokens.colors
-    DailyZenBackground(
-        isEditorial = isEditorial,
-        showAmbientGlow = showAmbientGlow,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(DailyZenSpacing.screenHorizontal),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineLarge,
-                color = colors.textPrimary,
-            )
-            if (onBack != null) {
-                Button(
-                    onClick = onBack,
-                    modifier = Modifier.padding(top = DailyZenSpacing.md),
-                ) {
-                    Text("Back")
-                }
-            }
-        }
-    }
-}

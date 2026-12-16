@@ -37,6 +37,7 @@ import com.example.dailyzen.ui.components.DateSelector
 import com.example.dailyzen.ui.components.FloatingBottomBar
 import com.example.dailyzen.ui.components.FocusTimerRing
 import com.example.dailyzen.ui.components.GlassSurface
+import com.example.dailyzen.ui.components.GradientProgressBar
 import com.example.dailyzen.ui.components.GradientSurface
 import com.example.dailyzen.ui.components.HeatmapCell
 import com.example.dailyzen.ui.components.HeatmapMode
@@ -143,12 +144,17 @@ fun ComponentGalleryScreen(modifier: Modifier = Modifier) {
                     }
                     Spacer(modifier = Modifier.height(DailyZenSpacing.sm))
                     GradientSurface(modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = "GradientSurface — Standard card (#17263A → #111F33)",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = colors.textPrimary,
+                        Column(
                             modifier = Modifier.padding(DailyZenSpacing.panelPadding),
-                        )
+                            verticalArrangement = Arrangement.spacedBy(DailyZenSpacing.sm),
+                        ) {
+                            Text(
+                                text = "GradientSurface + GradientProgressBar",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = colors.textPrimary,
+                            )
+                            GradientProgressBar(progress = 0.65f)
+                        }
                     }
                 }
             }
