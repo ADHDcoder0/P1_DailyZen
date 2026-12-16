@@ -289,8 +289,13 @@ private fun CenterFocusNavItem(
             modifier = Modifier
                 .offset(y = (-22).dp)
                 .size(54.dp)
+                .border(
+                    width = 5.dp,
+                    color = colors.navBarRing,
+                    shape = CircleShape,
+                )
                 .shadow(
-                    elevation = 10.dp,
+                    elevation = 12.dp,
                     shape = CircleShape,
                     ambientColor = colors.primary,
                     spotColor = colors.primary,
@@ -300,17 +305,6 @@ private fun CenterFocusNavItem(
                     brush = Brush.linearGradient(
                         colors = listOf(colors.primaryHighlight, colors.primary),
                     )
-                )
-                .then(
-                    if (selected || isRunning) {
-                        Modifier.border(
-                            width = 2.dp,
-                            color = colors.textPrimary.copy(alpha = 0.45f),
-                            shape = CircleShape,
-                        )
-                    } else {
-                        Modifier
-                    }
                 ),
             contentAlignment = Alignment.Center,
         ) {

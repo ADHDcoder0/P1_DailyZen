@@ -60,7 +60,7 @@ fun <T> SegmentedTabBar(
         modifier = modifier
             .fillMaxWidth()
             .clip(containerShape)
-            .background(colors.backgroundElevated)
+            .background(colors.segmentContainerFill)
             .border(
                 width = DailyZenSpacing.hairline,
                 color = colors.hairline,

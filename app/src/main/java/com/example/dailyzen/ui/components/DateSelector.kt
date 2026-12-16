@@ -100,12 +100,12 @@ fun DateSelector(
             val isPressed by interactionSource.collectIsPressedAsState()
 
             val bgColor by animateColorAsState(
-                targetValue = if (isSelected) colors.primaryGlow else colors.surfaceSecondary.copy(alpha = 0.45f),
+                targetValue = if (isSelected) colors.primary else Color.Transparent,
                 animationSpec = tween(DailyZenMotion.duration(DailyZenMotion.quickMs, reducedMotion)),
                 label = "date_bg",
             )
             val borderColor by animateColorAsState(
-                targetValue = if (isSelected) colors.primaryHighlight else Color.Transparent,
+                targetValue = Color.Transparent,
                 animationSpec = tween(DailyZenMotion.duration(DailyZenMotion.quickMs, reducedMotion)),
                 label = "date_border",
             )
@@ -122,12 +122,12 @@ fun DateSelector(
                         scaleX = scale
                         scaleY = scale
                     }
-                    .clip(itemShape)
+                    .clip(RoundedCornerShape(DailyZenRadii.segmentContainer))
                     .background(bgColor)
                     .border(
                         width = DailyZenSpacing.hairline,
                         color = borderColor,
-                        shape = itemShape,
+                        shape = RoundedCornerShape(DailyZenRadii.segmentContainer),
                     )
                     .clickable(
                         interactionSource = interactionSource,
@@ -145,18 +145,18 @@ fun DateSelector(
             ) {
                 Text(
                     text = day.weekdayShort,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (isSelected) colors.primaryHighlight else colors.textMuted,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (isSelected) colors.primaryOnAccent else colors.weekUnselectedText,
                     maxLines = 1,
                 )
                 Spacer(modifier = Modifier.height(DailyZenSpacing.xxs))
                 Text(
                     text = day.dayOfMonth,
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        fontWeight = FontWeight.Bold,
                         fontFeatureSettings = "tnum",
                     ),
-                    color = if (isSelected) colors.textPrimary else colors.textSecondary,
+                    color = if (isSelected) colors.primaryOnAccent else colors.textPrimary,
                     maxLines = 1,
                 )
             }
