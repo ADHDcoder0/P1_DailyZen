@@ -32,6 +32,11 @@ import com.example.dailyzen.feature.focus.ui.SessionCompleteScreen
 import com.example.dailyzen.feature.focus.ui.SessionCompleteUiState
 import com.example.dailyzen.feature.home.ui.HomeScreen
 import com.example.dailyzen.feature.home.ui.HomeViewModel
+import com.example.dailyzen.feature.journal.ui.JournalListScreen
+import com.example.dailyzen.feature.journal.ui.JournalTab
+import com.example.dailyzen.feature.journal.ui.JournalViewModel
+import com.example.dailyzen.feature.journal.ui.ReflectionScreen
+import com.example.dailyzen.feature.journal.ui.WriteJournalScreen
 import com.example.dailyzen.ui.components.DailyZenBackground
 import com.example.dailyzen.ui.components.ReflectionPeriod
 import com.example.dailyzen.ui.theme.DailyZenMotion
@@ -45,6 +50,7 @@ fun SetupNavGraph(
 ) {
     val reducedMotion = DailyZenThemeTokens.reducedMotion
     val navDuration = DailyZenMotion.duration(DailyZenMotion.navigationMs, reducedMotion)
+    val journalVm: JournalViewModel = viewModel()
 
     NavHost(
         navController = navController,
@@ -150,7 +156,26 @@ fun SetupNavGraph(
             )
         }
         composable(DailyZenRoute.Journal) {
-            RouteStubScreen(title = "Journal", isEditorial = true)
+            val state by journalVm.listState.collectAsState()
+            JournalListScreen(
+                uiState = state,
+                onSelectTab = { tab ->
+                    if (tab == JournalTab.Timeline) {
+                        navController.navigate(DailyZenRoute.Timeline)
+                    } else {
+                        journalVm.selectTab(tab)
+                    }
+                },
+                onToggleSearch = journalVm::toggleSearch,
+                onSearchQueryChange = journalVm::updateSearchQuery,
+                onNewEntry = {
+                    journalVm.prepareNewEntry()
+                    navController.navigate(DailyZenRoute.write())
+                },
+                onOpenEntry = { _ ->
+                    navController.navigate(DailyZenRoute.write())
+                },
+            )
         }
         composable(
             route = DailyZenRoute.Write,
@@ -160,21 +185,49 @@ fun SetupNavGraph(
                     defaultValue = ""
                 },
             ),
-        ) {
-            RouteStubScreen(
-                title = "Write",
-                isEditorial = true,
-                onBack = { navController.popBackStack() },
+        ) { backStackEntry ->
+            val prompt = backStackEntry.arguments?.getString("prompt").orEmpty()
+            LaunchedEffect(prompt) {
+                if (prompt.isNotBlank()) {
+                    journalVm.prepareNewEntry(prompt)
+                }
+            }
+            val writeState by journalVm.writeState.collectAsState()
+            LaunchedEffect(writeState.isSaved) {
+                if (writeState.isSaved) {
+                    navController.popBackStack()
+                }
+            }
+            WriteJournalScreen(
+                uiState = writeState,
+                onTitleChange = journalVm::updateWriteTitle,
+                onBodyChange = journalVm::updateWriteBody,
+                onSelectMood = journalVm::updateWriteMood,
+                onSave = journalVm::saveEntry,
+                onDiscard = { navController.popBackStack() },
             )
         }
         composable(
             route = DailyZenRoute.Reflection,
             arguments = listOf(navArgument("period") { type = NavType.StringType }),
-        ) {
-            RouteStubScreen(
-                title = "Reflection",
-                isEditorial = true,
-                onBack = { navController.popBackStack() },
+        ) { backStackEntry ->
+            val periodArg = backStackEntry.arguments?.getString("period") ?: "Morning"
+            LaunchedEffect(periodArg) {
+                journalVm.startReflection(isMorning = periodArg.equals("Morning", ignoreCase = true))
+            }
+            val refState by journalVm.reflectionState.collectAsState()
+            LaunchedEffect(refState.isCompleted) {
+                if (refState.isCompleted) {
+                    navController.popBackStack()
+                }
+            }
+            ReflectionScreen(
+                uiState = refState,
+                onAnswerChange = journalVm::updateReflectionAnswer,
+                onSelectMood = journalVm::setReflectionMood,
+                onPrevious = journalVm::previousReflectionStep,
+                onNext = journalVm::nextReflectionStep,
+                onClose = { navController.popBackStack() },
             )
         }
         composable(DailyZenRoute.Timeline) {
