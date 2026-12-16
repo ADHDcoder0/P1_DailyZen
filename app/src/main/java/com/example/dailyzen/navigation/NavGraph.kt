@@ -49,6 +49,8 @@ import com.example.dailyzen.feature.journal.ui.JournalTab
 import com.example.dailyzen.feature.journal.ui.JournalViewModel
 import com.example.dailyzen.feature.journal.ui.ReflectionScreen
 import com.example.dailyzen.feature.journal.ui.WriteJournalScreen
+import com.example.dailyzen.feature.onboarding.ui.WelcomeScreen
+import com.example.dailyzen.feature.onboarding.ui.WelcomeUiState
 import com.example.dailyzen.feature.settings.ui.SettingsScreen
 import com.example.dailyzen.feature.settings.ui.SettingsUiState
 import com.example.dailyzen.feature.todo.ui.TaskPriority
@@ -410,7 +412,33 @@ fun SetupNavGraph(
             )
         }
         composable(DailyZenRoute.Welcome) {
-            RouteStubScreen(title = "Welcome", showAmbientGlow = true)
+            var welcomeState by remember { mutableStateOf(WelcomeUiState()) }
+            WelcomeScreen(
+                uiState = welcomeState,
+                onNameChange = { welcomeState = welcomeState.copy(name = it) },
+                onGoalChange = { welcomeState = welcomeState.copy(dailyGoalMinutes = it) },
+                onToggleHabit = { habit ->
+                    val next = if (habit in welcomeState.selectedHabits) {
+                        welcomeState.selectedHabits - habit
+                    } else {
+                        welcomeState.selectedHabits + habit
+                    }
+                    welcomeState = welcomeState.copy(selectedHabits = next)
+                },
+                onTimerMinutesChange = { welcomeState = welcomeState.copy(defaultTimerMinutes = it) },
+                onToggleReminder = { welcomeState = welcomeState.copy(reflectionReminderEnabled = it) },
+                onPrevious = {
+                    welcomeState = welcomeState.copy(step = (welcomeState.step - 1).coerceAtLeast(0))
+                },
+                onNext = {
+                    welcomeState = welcomeState.copy(step = (welcomeState.step + 1).coerceAtMost(welcomeState.totalSteps - 1))
+                },
+                onFinish = {
+                    navController.navigate(DailyZenRoute.Home) {
+                        popUpTo(DailyZenRoute.Welcome) { inclusive = true }
+                    }
+                },
+            )
         }
     }
 }
