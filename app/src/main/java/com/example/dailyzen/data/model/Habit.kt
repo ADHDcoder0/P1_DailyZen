@@ -21,7 +21,5 @@ val habitList = listOf(
     Habit(3, "DSA", 0.69f, 120, DeepAmber , MediumAmber, LightAmber),
     Habit(4, "Kotlin", 0.12f, 33, DeepViolet , MediumViolet, LightViolet),
     Habit(5, "Task", 0.4f, 67, DeepCoral, MediumCoral, LightCoral),
-    Habit(6, "Flask", 0.69f, 120, DeepCyan, MediumCyan, LightCyan),
-    Habit(7, "Murder", 0.02f, 50, DeepSlate, MediumSlate, LightSlate),
-    Habit(8, "Human", 0.9f, 365, DeepAmber, MediumAmber, LightAmber)
+    Habit(6, "Flask", 0.69f, 120, DeepCyan, MediumCyan, LightCyan)
 )
