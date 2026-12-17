@@ -1,40 +1,76 @@
 package com.example.dailyzen.feature.settings.ui
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.dailyzen.domain.repository.UserPreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor() : ViewModel() {
+class SettingsViewModel @Inject constructor(
+    private val userPreferencesRepository: UserPreferencesRepository,
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SettingsUiState())
-    val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+    val uiState: StateFlow<SettingsUiState> = combine(
+        userPreferencesRepository.observeUserSettings(),
+        userPreferencesRepository.observeOnboardingAnswers(),
+    ) { settings, onboarding ->
+        SettingsUiState(
+            userName = settings.displayName.ifBlank { onboarding.displayName },
+            dailyGoalMinutes = settings.dailyFocusGoalMinutes,
+            dndEnabled = settings.doNotDisturbEnabled,
+            remindersEnabled = settings.dailyReflectionReminderEnabled,
+            reduceMotion = settings.reduceMotion,
+            plainBackground = settings.plainMidnightBackground,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = SettingsUiState(userName = ""),
+    )
 
     fun updateName(name: String) {
-        _uiState.update { it.copy(userName = name) }
+        viewModelScope.launch {
+            userPreferencesRepository.updateUserSettings { it.copy(displayName = name) }
+        }
     }
 
     fun updateGoalMinutes(minutes: Int) {
-        _uiState.update { it.copy(dailyGoalMinutes = minutes) }
+        viewModelScope.launch {
+            userPreferencesRepository.updateUserSettings { it.copy(dailyFocusGoalMinutes = minutes) }
+        }
     }
 
     fun toggleDnd(enabled: Boolean) {
-        _uiState.update { it.copy(dndEnabled = enabled) }
+        viewModelScope.launch {
+            userPreferencesRepository.updateUserSettings { it.copy(doNotDisturbEnabled = enabled) }
+        }
     }
 
     fun toggleReminders(enabled: Boolean) {
-        _uiState.update { it.copy(remindersEnabled = enabled) }
+        viewModelScope.launch {
+            userPreferencesRepository.updateUserSettings {
+                it.copy(dailyReflectionReminderEnabled = enabled)
+            }
+        }
     }
 
     fun toggleReduceMotion(enabled: Boolean) {
-        _uiState.update { it.copy(reduceMotion = enabled) }
+        viewModelScope.launch {
+            userPreferencesRepository.updateUserSettings { it.copy(reduceMotion = enabled) }
+        }
     }
 
     fun togglePlainBackground(enabled: Boolean) {
-        _uiState.update { it.copy(plainBackground = enabled) }
+        viewModelScope.launch {
+            userPreferencesRepository.updateUserSettings {
+                it.copy(plainMidnightBackground = enabled)
+            }
+        }
     }
 }

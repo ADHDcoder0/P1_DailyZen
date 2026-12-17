@@ -81,6 +81,7 @@ class DailyZenPreferencesDataStoreTest {
         repo1.updateUserSettings {
             it.copy(
                 displayName = "Aria",
+                dailyFocusGoalMinutes = 90,
                 focusDurationMinutes = 40,
                 reduceMotion = true,
                 doNotDisturbEnabled = true,
@@ -109,6 +110,7 @@ class DailyZenPreferencesDataStoreTest {
 
             val settings = repo2.observeUserSettings().first()
             assertEquals("Aria", settings.displayName)
+            assertEquals(90, settings.dailyFocusGoalMinutes)
             assertEquals(40, settings.focusDurationMinutes)
             assertTrue(settings.reduceMotion)
             assertTrue(settings.doNotDisturbEnabled)
