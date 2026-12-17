@@ -7,8 +7,9 @@ import com.example.dailyzen.domain.model.OnboardingAnswers
 import com.example.dailyzen.domain.model.ReflectionPromptConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -56,7 +57,7 @@ class DailyZenPreferencesDataStoreTest {
             assertEquals(5, updatedPrompts.morningPrompts.size)
             assertEquals(listOf("Custom evening prompt"), updatedPrompts.eveningPrompts)
         } finally {
-            scope.cancel()
+            scope.coroutineContext[Job]?.cancelAndJoin()
         }
     }
 
@@ -95,7 +96,7 @@ class DailyZenPreferencesDataStoreTest {
                 eveningPrompts = listOf("What went well?")
             )
         )
-        scope1.cancel()
+        scope1.coroutineContext[Job]?.cancelAndJoin()
 
         // Reopen with a completely fresh DataStore instance on the same file
         val scope2 = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -120,7 +121,7 @@ class DailyZenPreferencesDataStoreTest {
             assertEquals(listOf("What matters most?", "What am I grateful for?"), prompts.morningPrompts)
             assertEquals(listOf("What went well?"), prompts.eveningPrompts)
         } finally {
-            scope2.cancel()
+            scope2.coroutineContext[Job]?.cancelAndJoin()
         }
     }
 }
