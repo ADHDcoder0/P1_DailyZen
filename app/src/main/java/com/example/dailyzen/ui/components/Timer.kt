@@ -33,7 +33,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.dailyzen.Page.background
 import com.example.dailyzen.data.model.AgileFont
 
 import com.example.dailyzen.ui.theme.Background
