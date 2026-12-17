@@ -266,6 +266,7 @@ fun SetupNavGraph(
                 onSaveHabit = vm::saveHabit,
                 onDeleteHabit = vm::deleteHabit,
                 onDismissEditor = vm::dismissEditor,
+                onToggleToday = vm::toggleToday,
             )
         }
         composable(DailyZenRoute.Tasks) {

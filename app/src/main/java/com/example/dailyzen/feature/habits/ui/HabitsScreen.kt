@@ -19,11 +19,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -45,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.dailyzen.ui.components.DailyZenBackground
@@ -58,12 +61,22 @@ import com.example.dailyzen.ui.theme.DailyZenThemeTokens
 val HabitWeekdays = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
 @Immutable
+data class HabitHistoryDay(
+    val dateKey: String,
+    val dayLabel: String,
+    val completed: Boolean,
+)
+
+@Immutable
 data class HabitPlannerItem(
     val id: String,
     val title: String,
     val days: List<String> = HabitWeekdays,
     val currentStreak: Int = 0,
     val longestStreak: Int = 0,
+    val completedToday: Boolean = false,
+    val totalCompletedDays: Int = 0,
+    val recentHistory: List<HabitHistoryDay> = emptyList(),
 )
 
 @Immutable
@@ -91,6 +104,7 @@ fun HabitsScreen(
     onDeleteHabit: (String) -> Unit,
     onDismissEditor: () -> Unit,
     modifier: Modifier = Modifier,
+    onToggleToday: (String) -> Unit = {},
 ) {
     val colors = DailyZenThemeTokens.colors
     val detail = uiState.selectedHabit
@@ -172,6 +186,28 @@ fun HabitsScreen(
                     )
                 }
                 item {
+                    GradientSurface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onToggleToday(detail.id) }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(DailyZenSpacing.panelPadding),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = if (detail.completedToday) "Completed today" else "Mark completed today",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = colors.textPrimary,
+                            )
+                            HabitCheckCircle(done = detail.completedToday)
+                        }
+                    }
+                }
+                item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(DailyZenSpacing.sm),
@@ -186,6 +222,61 @@ fun HabitsScreen(
                             value = "${detail.longestStreak} days",
                             modifier = Modifier.weight(1f),
                         )
+                    }
+                }
+                if (detail.recentHistory.isNotEmpty()) {
+                    item {
+                        GradientSurface(modifier = Modifier.fillMaxWidth()) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(DailyZenSpacing.panelPadding),
+                                verticalArrangement = Arrangement.spacedBy(DailyZenSpacing.sm),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "Recent 14 days",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = colors.textPrimary,
+                                    )
+                                    Text(
+                                        text = "${detail.totalCompletedDays} total",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = colors.textMuted,
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    detail.recentHistory.forEach { historyDay ->
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(DailyZenSpacing.xxs),
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(14.dp)
+                                                    .clip(CircleShape)
+                                                    .background(
+                                                        if (historyDay.completed) colors.habitDoneFill
+                                                        else colors.surfaceSecondary
+                                                    )
+                                            )
+                                            Text(
+                                                text = historyDay.dayLabel,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = colors.textMuted,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 item {
@@ -234,17 +325,30 @@ fun HabitsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = habit.title,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = colors.textPrimary,
-                                )
-                                Text(
-                                    text = if (habit.days.size == 7) "Daily" else habit.days.joinToString(" · "),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = colors.textSecondary,
-                                )
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                horizontalArrangement = Arrangement.spacedBy(DailyZenSpacing.sm),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .clickable { onToggleToday(habit.id) }
+                                        .padding(DailyZenSpacing.xxs),
+                                ) {
+                                    HabitCheckCircle(done = habit.completedToday)
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = habit.title,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = colors.textPrimary,
+                                    )
+                                    Text(
+                                        text = if (habit.days.size == 7) "Daily" else habit.days.joinToString(" · "),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.textSecondary,
+                                    )
+                                }
                             }
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(DailyZenSpacing.xs),
@@ -343,6 +447,34 @@ fun HabitsScreen(
                     Spacer(modifier = Modifier.height(DailyZenSpacing.lg))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HabitCheckCircle(done: Boolean) {
+    val colors = DailyZenThemeTokens.colors
+    Box(
+        modifier = Modifier
+            .size(23.dp)
+            .clip(CircleShape)
+            .background(if (done) colors.habitDoneFill else Color.Transparent)
+            .then(
+                if (!done) {
+                    Modifier.border(1.5.dp, colors.habitBorder, CircleShape)
+                } else {
+                    Modifier
+                }
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (done) {
+            Icon(
+                imageVector = Icons.Outlined.Check,
+                contentDescription = "Done",
+                tint = colors.habitDoneIcon,
+                modifier = Modifier.size(15.dp),
+            )
         }
     }
 }
