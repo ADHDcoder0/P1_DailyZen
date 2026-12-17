@@ -6,6 +6,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 
 private fun dailyZenDarkColorScheme(palette: DailyZenColorPalette) = darkColorScheme(
     primary = palette.primary,
@@ -42,6 +43,8 @@ private fun dailyZenLightColorScheme(palette: DailyZenColorPalette) = lightColor
     error = palette.error,
 )
 
+val LocalPlainMidnightBackground = staticCompositionLocalOf { false }
+
 object DailyZenThemeTokens {
     val colors: DailyZenColorPalette
         @Composable
@@ -52,12 +55,18 @@ object DailyZenThemeTokens {
         @Composable
         @ReadOnlyComposable
         get() = LocalReducedMotion.current
+
+    val plainBackground: Boolean
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalPlainMidnightBackground.current
 }
 
 @Composable
 fun DailyZenTheme(
     darkTheme: Boolean = true,
     reducedMotion: Boolean = rememberSystemReducedMotion(),
+    plainBackground: Boolean = false,
     palette: DailyZenColorPalette = DefaultDailyZenColors,
     content: @Composable () -> Unit,
 ) {
@@ -70,6 +79,7 @@ fun DailyZenTheme(
     CompositionLocalProvider(
         LocalDailyZenColors provides palette,
         LocalReducedMotion provides reducedMotion,
+        LocalPlainMidnightBackground provides plainBackground,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

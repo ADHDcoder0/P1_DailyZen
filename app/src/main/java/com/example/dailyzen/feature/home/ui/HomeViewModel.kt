@@ -3,14 +3,16 @@ package com.example.dailyzen.feature.home.ui
 import androidx.lifecycle.ViewModel
 import com.example.dailyzen.ui.components.MoodLevel
 import com.example.dailyzen.ui.components.buildWeekDays
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.util.Calendar
+import javax.inject.Inject
 
-// TODO: Inject domain/repository interfaces once Agent B merges domain/ on main.
-class HomeViewModel : ViewModel() {
+@HiltViewModel
+class HomeViewModel @Inject constructor() : ViewModel() {
 
     private val _uiState = MutableStateFlow(createInitialState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()

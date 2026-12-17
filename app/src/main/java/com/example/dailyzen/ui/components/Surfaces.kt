@@ -51,13 +51,14 @@ fun DailyZenBackground(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val colors = DailyZenThemeTokens.colors
+    val plainBackground = DailyZenThemeTokens.plainBackground
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(if (isEditorial) colors.journalBackground else colors.background)
     ) {
-        if (!isEditorial) {
+        if (!isEditorial && !plainBackground) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 drawRect(
                     brush = Brush.radialGradient(

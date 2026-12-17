@@ -2,6 +2,7 @@ package com.example.dailyzen.feature.journal.ui
 
 import androidx.lifecycle.ViewModel
 import com.example.dailyzen.ui.components.MoodLevel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,9 +10,10 @@ import kotlinx.coroutines.flow.update
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import javax.inject.Inject
 
-// TODO: Inject JournalRepository & ReflectionRepository once domain/ lands.
-class JournalViewModel : ViewModel() {
+@HiltViewModel
+class JournalViewModel @Inject constructor() : ViewModel() {
 
     private val _listState = MutableStateFlow(
         JournalListUiState(

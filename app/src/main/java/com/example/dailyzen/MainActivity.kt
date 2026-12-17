@@ -7,10 +7,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -19,7 +21,10 @@ import com.example.dailyzen.navigation.SetupNavGraph
 import com.example.dailyzen.ui.components.BottomNavDestination
 import com.example.dailyzen.ui.components.FloatingBottomBar
 import com.example.dailyzen.ui.theme.DailyZenTheme
+import com.example.dailyzen.ui.theme.rememberSystemReducedMotion
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,17 +38,40 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun DailyZenAppShell(
     isFocusRunning: Boolean = false,
+    shellViewModel: AppShellViewModel = hiltViewModel(),
 ) {
-    DailyZenTheme {
+    val shellState by shellViewModel.uiState.collectAsState()
+    DailyZenAppShellContent(
+        startDestination = DailyZenRoute.Home,
+        reduceMotion = shellState.reduceMotion || rememberSystemReducedMotion(),
+        plainBackground = shellState.plainBackground,
+        isFocusRunning = isFocusRunning,
+    )
+}
+
+@Composable
+fun DailyZenAppShellContent(
+    startDestination: String = DailyZenRoute.Home,
+    reduceMotion: Boolean = rememberSystemReducedMotion(),
+    plainBackground: Boolean = false,
+    isFocusRunning: Boolean = false,
+) {
+    DailyZenTheme(
+        reducedMotion = reduceMotion,
+        plainBackground = plainBackground,
+    ) {
         val navController = rememberNavController()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentRoute = navBackStackEntry?.destination?.route
-        val showBottomBar = currentRoute == null || currentRoute in DailyZenRoute.bottomBarRoutes
+        val showBottomBar = currentRoute in DailyZenRoute.bottomBarRoutes
         val activeDestination = DailyZenRoute.toBottomNavDestination(currentRoute)
             ?: BottomNavDestination.Home
 
         Box(modifier = Modifier.fillMaxSize()) {
-            SetupNavGraph(navController = navController)
+            SetupNavGraph(
+                navController = navController,
+                startDestination = startDestination,
+            )
 
             if (showBottomBar) {
                 FloatingBottomBar(
@@ -71,5 +99,7 @@ fun DailyZenAppShell(
 @Preview(showBackground = true)
 @Composable
 fun DailyZenAppShellPreview() {
-    DailyZenAppShell()
+    DailyZenAppShellContent(
+        reduceMotion = true,
+    )
 }
