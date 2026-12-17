@@ -49,6 +49,7 @@ data class AnalyticsUiState(
     val journalEntriesCount: Int? = null,
     val focusSessionsCount: Int? = null,
     val activeDaysCount: Int = 0,
+    val yearActiveDaysCount: Int = 0,
     val heatmapMode: HeatmapMode = HeatmapMode.Focus,
     val heatmapCells: List<HeatmapCell> = emptyList(),
     val selectedDayCell: HeatmapCell? = null,

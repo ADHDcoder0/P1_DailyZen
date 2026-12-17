@@ -13,7 +13,7 @@
 - [x] **Task 7 — Morning / Evening Reflection:** Wired `ReflectionViewModel` to `ReflectionEntryRepository`, `MoodRecordRepository`, and `UserPreferencesRepository` (configurable prompts from DataStore, same-day prefill, persists `ReflectionEntry` + timestamped `MoodRecord` with `MORNING`/`EVENING` period); added `ReflectionViewModelTest` (2 tests passing). (`assembleDebug` + `test` passed)
 - [x] **Task 8 — Daily Timeline:** Wired `DailyTimelineViewModel` to `GetDailyTimelineUseCase` over separate tables (Day/Week/Month ranges, prev/next period navigation via `LocalDateKey`); added `DailyTimelineViewModelTest` (1 test passing). (`assembleDebug` + `test` passed)
 - [x] **Task 9 — Mood Trends:** Wired `MoodTrendsViewModel` to `MoodRecordRepository` (current calendar year default, year selector, yearly average, 12 monthly averages, previous-year comparison); added `MoodTrendsViewModelTest` (1 test passing). (`assembleDebug` + `test` passed)
-- [ ] **Task 10 — Analytics**
+- [x] **Task 10 — Analytics:** Wired `AnalyticsViewModel` to `FocusSessionRepository`, `MoodRecordRepository`, `HabitRepository`, `HabitCompletionRepository`, `JournalEntryRepository`, and `ReflectionEntryRepository` (Overview metrics + Day/Week/Month/Year range selector, Focus/Mood/Habits year heatmaps + selected-day sheet, >=14 active-day threshold for Patterns, >=14 paired-observation threshold with association wording for Correlations, descriptive Wellbeing indicators); added `AnalyticsViewModelTest` (3 tests passing). (`assembleDebug` + `test` passed)
 - [ ] **Task 11 — Settings + App Blocklist**
 - [ ] **Task 12 — Onboarding**
 - [ ] **Task 13 — Legacy UI Cleanup**

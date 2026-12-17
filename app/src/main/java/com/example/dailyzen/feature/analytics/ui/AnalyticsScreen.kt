@@ -306,7 +306,7 @@ fun AnalyticsScreen(
                                 MonthlyFocusBarCard(monthlyHours = uiState.monthlyFocusHours)
                             }
                             item {
-                                if (uiState.activeDaysCount < 14 || uiState.patternNotes.isEmpty()) {
+                                if (uiState.yearActiveDaysCount < 14 || uiState.patternNotes.isEmpty()) {
                                     InsufficientDataCard(
                                         title = "Patterns",
                                         message = "Not enough data yet. At least 14 active days are needed to surface reliable patterns.",
