@@ -8,7 +8,7 @@
 - [x] **Task 2 — Home:** Added `dailyFocusGoalMinutes` to `UserSettings` and `DailyZenPreferencesDataStore`; wired `HomeViewModel` to `UserPreferencesRepository`, `HabitRepository`, `HabitCompletionRepository`, `TodoRepository`, `ReflectionEntryRepository`, `FocusSessionRepository`, `MoodRecordRepository`, and `ObserveStreaksUseCase`; added `HomeViewModelTest` (3 tests passing). (`assembleDebug` + `test` passed)
 - [x] **Task 3 — Habits:** Wired `HabitsViewModel` to `HabitRepository`, `HabitCompletionRepository`, and `StreakCalculator`; added daily completion toggle and 14-day history strip in `HabitsScreen`; added `HabitsViewModelTest` (2 tests passing). (`assembleDebug` + `test` passed)
 - [x] **Task 4 — Tasks (To-do):** Wired `TasksViewModel` to `TodoRepository` (create, edit, complete, due date chips, Low/Normal/High priority, delete); updated `TasksScreen` and `NavGraph`; added `TasksViewModelTest` (1 test passing). (`assembleDebug` + `test` passed)
-- [ ] **Task 5 — Focus + Session Complete**
+- [x] **Task 5 — Focus + Session Complete:** Wired `FocusViewModel` (`FocusTagRepository`, `FocusSessionRepository`, `AppPolicyRepository`, `UserPreferencesRepository`, `SavedStateHandle` for pause/resume/running rotation survival; no foreground service) and `SessionCompleteViewModel` (`FocusSessionRepository`, `MoodRecordRepository` saving optional mood as `MoodRecord`); added `FocusViewModelTest` (4 tests) and `SessionCompleteViewModelTest` (2 tests). (`assembleDebug` + `test` passed)
 - [ ] **Task 6 — Journal List + Write Editor**
 - [ ] **Task 7 — Morning / Evening Reflection**
 - [ ] **Task 8 — Daily Timeline**

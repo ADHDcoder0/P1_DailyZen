@@ -120,12 +120,17 @@ fun SetupNavGraph(
         composable(DailyZenRoute.Focus) {
             val vm: FocusViewModel = hiltViewModel()
             val state by vm.uiState.collectAsState()
-            val completedElapsed = state.completedElapsedSeconds
-            LaunchedEffect(completedElapsed) {
-                if (completedElapsed != null) {
+            val completedSession = state.completedSession
+            LaunchedEffect(completedSession) {
+                if (completedSession != null) {
                     vm.consumeCompletion()
                     navController.navigate(
-                        DailyZenRoute.sessionComplete(completedElapsed, state.mode.label)
+                        DailyZenRoute.sessionComplete(
+                            sessionId = completedSession.sessionId,
+                            elapsedSeconds = completedSession.elapsedSeconds,
+                            modeLabel = completedSession.modeLabel,
+                            tagLabel = completedSession.tagLabel,
+                        )
                     )
                 }
             }
@@ -145,8 +150,10 @@ fun SetupNavGraph(
         composable(
             route = DailyZenRoute.SessionComplete,
             arguments = listOf(
+                navArgument("sessionId") { type = NavType.LongType },
                 navArgument("elapsedSeconds") { type = NavType.IntType },
                 navArgument("modeLabel") { type = NavType.StringType },
+                navArgument("tagLabel") { type = NavType.StringType },
             ),
         ) {
             val vm: SessionCompleteViewModel = hiltViewModel()

@@ -16,7 +16,7 @@ object DailyZenRoute {
     const val Home = "home"
     const val Analytics = "analytics"
     const val Focus = "focus"
-    const val SessionComplete = "session_complete/{elapsedSeconds}/{modeLabel}"
+    const val SessionComplete = "session_complete/{sessionId}/{elapsedSeconds}/{modeLabel}/{tagLabel}"
     const val Journal = "journal"
     const val Write = "write?prompt={prompt}"
     const val Reflection = "reflection/{period}"
@@ -28,9 +28,15 @@ object DailyZenRoute {
     const val Settings = "settings"
     const val Welcome = "welcome"
 
-    fun sessionComplete(elapsedSeconds: Int, modeLabel: String): String {
-        val encoded = URLEncoder.encode(modeLabel, "UTF-8")
-        return "session_complete/$elapsedSeconds/$encoded"
+    fun sessionComplete(
+        sessionId: Long,
+        elapsedSeconds: Int,
+        modeLabel: String,
+        tagLabel: String,
+    ): String {
+        val encodedMode = URLEncoder.encode(modeLabel, "UTF-8").replace("+", "%20")
+        val encodedTag = URLEncoder.encode(tagLabel, "UTF-8").replace("+", "%20")
+        return "session_complete/$sessionId/$elapsedSeconds/$encodedMode/$encodedTag"
     }
 
     fun write(prompt: String? = null): String {

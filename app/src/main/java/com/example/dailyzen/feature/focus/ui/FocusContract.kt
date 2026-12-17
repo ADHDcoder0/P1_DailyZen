@@ -10,6 +10,14 @@ enum class FocusMode(val label: String, val presetsMinutes: List<Int>, val defau
 }
 
 @Immutable
+data class CompletedSessionEvent(
+    val sessionId: Long,
+    val elapsedSeconds: Int,
+    val modeLabel: String,
+    val tagLabel: String,
+)
+
+@Immutable
 data class FocusUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
@@ -28,7 +36,7 @@ data class FocusUiState(
     ),
     val blockedAppsCount: Int = 0,
     val showEndSessionSheet: Boolean = false,
-    val completedElapsedSeconds: Int? = null,
+    val completedSession: CompletedSessionEvent? = null,
 ) {
     val totalSeconds: Int get() = selectedMinutes * 60
     val isActive: Boolean get() = isRunning || isPaused
