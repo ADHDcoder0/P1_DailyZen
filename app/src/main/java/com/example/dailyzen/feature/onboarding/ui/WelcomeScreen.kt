@@ -72,11 +72,12 @@ private val StarterHabits = listOf(
 @Immutable
 data class WelcomeUiState(
     val step: Int = 0,
-    val name: String = "Alex",
+    val name: String = "",
     val dailyGoalMinutes: Int = 50,
     val selectedHabits: List<String> = StarterHabits,
     val defaultTimerMinutes: Int = 25,
     val reflectionReminderEnabled: Boolean = true,
+    val isFinished: Boolean = false,
 ) {
     val totalSteps: Int get() = OnboardingTitles.size
     val title: String get() = OnboardingTitles.getOrElse(step) { OnboardingTitles.last() }

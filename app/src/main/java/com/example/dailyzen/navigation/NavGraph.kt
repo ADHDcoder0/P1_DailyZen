@@ -332,6 +332,14 @@ fun SetupNavGraph(
         composable(DailyZenRoute.Welcome) {
             val vm: WelcomeViewModel = hiltViewModel()
             val welcomeState by vm.uiState.collectAsState()
+            LaunchedEffect(welcomeState.isFinished) {
+                if (welcomeState.isFinished) {
+                    vm.consumeFinished()
+                    navController.navigate(DailyZenRoute.Home) {
+                        popUpTo(DailyZenRoute.Welcome) { inclusive = true }
+                    }
+                }
+            }
             WelcomeScreen(
                 uiState = welcomeState,
                 onNameChange = vm::updateName,
@@ -341,11 +349,7 @@ fun SetupNavGraph(
                 onToggleReminder = vm::toggleReminder,
                 onPrevious = vm::previousStep,
                 onNext = vm::nextStep,
-                onFinish = {
-                    navController.navigate(DailyZenRoute.Home) {
-                        popUpTo(DailyZenRoute.Welcome) { inclusive = true }
-                    }
-                },
+                onFinish = vm::finishOnboarding,
             )
         }
     }

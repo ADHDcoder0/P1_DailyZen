@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -19,6 +20,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.dailyzen.navigation.DailyZenRoute
 import com.example.dailyzen.navigation.SetupNavGraph
 import com.example.dailyzen.ui.components.BottomNavDestination
+import com.example.dailyzen.ui.components.DailyZenBackground
 import com.example.dailyzen.ui.components.FloatingBottomBar
 import com.example.dailyzen.ui.theme.DailyZenTheme
 import com.example.dailyzen.ui.theme.rememberSystemReducedMotion
@@ -41,12 +43,26 @@ fun DailyZenAppShell(
     shellViewModel: AppShellViewModel = hiltViewModel(),
 ) {
     val shellState by shellViewModel.uiState.collectAsState()
-    DailyZenAppShellContent(
-        startDestination = DailyZenRoute.Home,
-        reduceMotion = shellState.reduceMotion || rememberSystemReducedMotion(),
-        plainBackground = shellState.plainBackground,
-        isFocusRunning = isFocusRunning,
-    )
+    val reduceMotion = shellState.reduceMotion || rememberSystemReducedMotion()
+
+    if (!shellState.isReady) {
+        DailyZenTheme(
+            reducedMotion = reduceMotion,
+            plainBackground = shellState.plainBackground,
+        ) {
+            DailyZenBackground {}
+        }
+    } else {
+        val initialStartDestination = remember {
+            if (shellState.onboardingCompleted) DailyZenRoute.Home else DailyZenRoute.Welcome
+        }
+        DailyZenAppShellContent(
+            startDestination = initialStartDestination,
+            reduceMotion = reduceMotion,
+            plainBackground = shellState.plainBackground,
+            isFocusRunning = isFocusRunning,
+        )
+    }
 }
 
 @Composable
