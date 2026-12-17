@@ -7,7 +7,7 @@
 - [x] **Task 1 — App Shell & Hilt NavGraph:** Confirmed `@HiltAndroidApp` on `DailyZenApplication` and `android:name=".DailyZenApplication"` in `AndroidManifest.xml`; added `@AndroidEntryPoint` on `MainActivity`; added `AppShellViewModel` and `LocalPlainMidnightBackground`; replaced all `viewModel()` and `remember { mutableStateOf }` data state in `NavGraph` with `hiltViewModel()` and dedicated `@HiltViewModel` classes. (`assembleDebug` + `test` passed)
 - [x] **Task 2 — Home:** Added `dailyFocusGoalMinutes` to `UserSettings` and `DailyZenPreferencesDataStore`; wired `HomeViewModel` to `UserPreferencesRepository`, `HabitRepository`, `HabitCompletionRepository`, `TodoRepository`, `ReflectionEntryRepository`, `FocusSessionRepository`, `MoodRecordRepository`, and `ObserveStreaksUseCase`; added `HomeViewModelTest` (3 tests passing). (`assembleDebug` + `test` passed)
 - [x] **Task 3 — Habits:** Wired `HabitsViewModel` to `HabitRepository`, `HabitCompletionRepository`, and `StreakCalculator`; added daily completion toggle and 14-day history strip in `HabitsScreen`; added `HabitsViewModelTest` (2 tests passing). (`assembleDebug` + `test` passed)
-- [ ] **Task 4 — Tasks (To-do)**
+- [x] **Task 4 — Tasks (To-do):** Wired `TasksViewModel` to `TodoRepository` (create, edit, complete, due date chips, Low/Normal/High priority, delete); updated `TasksScreen` and `NavGraph`; added `TasksViewModelTest` (1 test passing). (`assembleDebug` + `test` passed)
 - [ ] **Task 5 — Focus + Session Complete**
 - [ ] **Task 6 — Journal List + Write Editor**
 - [ ] **Task 7 — Morning / Evening Reflection**

@@ -282,6 +282,8 @@ fun SetupNavGraph(
                 onDraftPriorityChange = vm::updateDraftPriority,
                 onSaveTask = vm::saveTask,
                 onDismissEditor = vm::dismissEditor,
+                onEditTask = vm::editTask,
+                onDraftDueDateChange = vm::updateDraftDueDate,
             )
         }
         composable(DailyZenRoute.AppBlocklist) {

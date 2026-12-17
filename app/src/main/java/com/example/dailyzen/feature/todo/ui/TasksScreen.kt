@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,9 +58,16 @@ import com.example.dailyzen.ui.theme.DailyZenTheme
 import com.example.dailyzen.ui.theme.DailyZenThemeTokens
 
 enum class TaskPriority(val label: String) {
+    Low("Low"),
     Normal("Normal"),
     High("High"),
 }
+
+@Immutable
+data class DueDateOptionUi(
+    val dateKey: String?,
+    val label: String,
+)
 
 @Immutable
 data class TodoItemUi(
@@ -66,17 +75,22 @@ data class TodoItemUi(
     val title: String,
     val priority: TaskPriority = TaskPriority.Normal,
     val done: Boolean = false,
+    val dueDate: String? = null,
+    val dueDateLabel: String? = null,
 )
 
 @Immutable
 data class TasksUiState(
     val tasks: List<TodoItemUi> = emptyList(),
     val showEditorSheet: Boolean = false,
+    val editingId: String? = null,
     val draftTitle: String = "",
     val draftPriority: TaskPriority = TaskPriority.Normal,
+    val draftDueDate: String? = null,
+    val dueDateOptions: List<DueDateOptionUi> = emptyList(),
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun TasksScreen(
     uiState: TasksUiState,
@@ -89,6 +103,8 @@ fun TasksScreen(
     onSaveTask: () -> Unit,
     onDismissEditor: () -> Unit,
     modifier: Modifier = Modifier,
+    onEditTask: (TodoItemUi) -> Unit = {},
+    onDraftDueDateChange: (String?) -> Unit = {},
 ) {
     val colors = DailyZenThemeTokens.colors
     val active = uiState.tasks.filter { !it.done }
@@ -183,6 +199,7 @@ fun TasksScreen(
                     TodoRowCard(
                         task = task,
                         onToggle = { onToggleTask(task.id) },
+                        onEdit = { onEditTask(task) },
                         onDelete = { onDeleteTask(task.id) },
                     )
                 }
@@ -200,6 +217,7 @@ fun TasksScreen(
                         TodoRowCard(
                             task = task,
                             onToggle = { onToggleTask(task.id) },
+                            onEdit = { onEditTask(task) },
                             onDelete = { onDeleteTask(task.id) },
                         )
                     }
@@ -223,7 +241,7 @@ fun TasksScreen(
                     verticalArrangement = Arrangement.spacedBy(DailyZenSpacing.md),
                 ) {
                     Text(
-                        text = "New task",
+                        text = if (uiState.editingId == null) "New task" else "Edit task",
                         style = MaterialTheme.typography.headlineSmall,
                         color = colors.textPrimary,
                     )
@@ -245,6 +263,43 @@ fun TasksScreen(
                         onSelect = onDraftPriorityChange,
                         labelProvider = { it.label },
                     )
+                    if (uiState.dueDateOptions.isNotEmpty()) {
+                        Text(
+                            text = "Due date",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.textSecondary,
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(DailyZenSpacing.xs),
+                            verticalArrangement = Arrangement.spacedBy(DailyZenSpacing.xs),
+                        ) {
+                            uiState.dueDateOptions.forEach { option ->
+                                val selected = uiState.draftDueDate == option.dateKey
+                                val chipShape = RoundedCornerShape(DailyZenRadii.pill)
+                                Box(
+                                    modifier = Modifier
+                                        .clip(chipShape)
+                                        .background(if (selected) colors.primaryGlow else colors.segmentSelectedFill)
+                                        .border(
+                                            DailyZenSpacing.hairline,
+                                            if (selected) colors.primaryHighlight else colors.hairline,
+                                            chipShape,
+                                        )
+                                        .clickable { onDraftDueDateChange(option.dateKey) }
+                                        .padding(
+                                            horizontal = DailyZenSpacing.sm,
+                                            vertical = DailyZenSpacing.xs,
+                                        ),
+                                ) {
+                                    Text(
+                                        text = option.label,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = if (selected) colors.primaryHighlight else colors.textSecondary,
+                                    )
+                                }
+                            }
+                        }
+                    }
                     Button(
                         onClick = onSaveTask,
                         enabled = uiState.draftTitle.isNotBlank(),
@@ -267,13 +322,14 @@ fun TasksScreen(
 private fun TodoRowCard(
     task: TodoItemUi,
     onToggle: () -> Unit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val colors = DailyZenThemeTokens.colors
     GradientSurface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onToggle)
+            .clickable(onClick = onEdit)
     ) {
         Row(
             modifier = Modifier
@@ -289,34 +345,49 @@ private fun TodoRowCard(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(23.dp)
-                        .clip(CircleShape)
-                        .background(if (task.done) colors.habitDoneFill else Color.Transparent)
-                        .then(
-                            if (!task.done) {
-                                Modifier.border(1.5.dp, colors.habitBorder, CircleShape)
-                            } else {
-                                Modifier
-                            }
-                        ),
-                    contentAlignment = Alignment.Center,
+                        .clickable(onClick = onToggle)
+                        .padding(DailyZenSpacing.xxs),
                 ) {
-                    if (task.done) {
-                        Icon(
-                            imageVector = Icons.Outlined.Check,
-                            contentDescription = "Done",
-                            tint = colors.habitDoneIcon,
-                            modifier = Modifier.size(15.dp),
+                    Box(
+                        modifier = Modifier
+                            .size(23.dp)
+                            .clip(CircleShape)
+                            .background(if (task.done) colors.habitDoneFill else Color.Transparent)
+                            .then(
+                                if (!task.done) {
+                                    Modifier.border(1.5.dp, colors.habitBorder, CircleShape)
+                                } else {
+                                    Modifier
+                                }
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (task.done) {
+                            Icon(
+                                imageVector = Icons.Outlined.Check,
+                                contentDescription = "Done",
+                                tint = colors.habitDoneIcon,
+                                modifier = Modifier.size(15.dp),
+                            )
+                        }
+                    }
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = task.title,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            textDecoration = if (task.done) TextDecoration.LineThrough else TextDecoration.None
+                        ),
+                        color = if (task.done) colors.textMuted else colors.textPrimary,
+                    )
+                    if (task.dueDateLabel != null) {
+                        Text(
+                            text = task.dueDateLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textMuted,
                         )
                     }
                 }
-                Text(
-                    text = task.title,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        textDecoration = if (task.done) TextDecoration.LineThrough else TextDecoration.None
-                    ),
-                    color = if (task.done) colors.textMuted else colors.textPrimary,
-                )
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(DailyZenSpacing.xs),
