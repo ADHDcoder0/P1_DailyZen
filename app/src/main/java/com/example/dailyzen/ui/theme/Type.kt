@@ -7,19 +7,136 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.dailyzen.data.model.AgileFont
 
-// Set of Material typography styles to start with
-val Typography = Typography(
+/**
+ * DM Sans font family per DESIGN.md §4.
+ * Note: Bundle DM Sans .ttf weights (400..800) in res/font/ or add
+ * ui-text-google-fonts in build.gradle.kts to replace the SansSerif fallback.
+ */
+val DmSansFontFamily: FontFamily = FontFamily.SansSerif
+
+val DailyZenTypography = Typography(
+    // Display (timer): 56-64sp Bold, tabular numerals
+    displayLarge = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 56.sp,
+        lineHeight = 62.sp,
+        letterSpacing = (-1.68).sp,
+        fontFeatureSettings = "tnum",
+    ),
+    // Journal heading: 32-40sp Bold, tight line height
+    displayMedium = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 36.sp,
+        lineHeight = 42.sp,
+        letterSpacing = (-1.62).sp,
+    ),
+    // Metric value: 28-36sp Bold, tabular
+    displaySmall = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 32.sp,
+        lineHeight = 38.sp,
+        letterSpacing = (-0.96).sp,
+        fontFeatureSettings = "tnum",
+    ),
+    // Screen title: 26-30sp SemiBold
+    headlineLarge = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        letterSpacing = (-0.84).sp,
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
+        letterSpacing = (-0.72).sp,
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-0.4).sp,
+    ),
+    // Section heading: 16-18sp SemiBold
+    titleLarge = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
+        letterSpacing = (-0.36).sp,
+    ),
+    // Card title: 14-16sp Medium
+    titleMedium = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+        letterSpacing = (-0.16).sp,
+    ),
+    // Button label / compact title: 14sp SemiBold
+    titleSmall = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.sp,
+    ),
+    // Body: 14-16sp Regular
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = DmSansFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
-    )
+        letterSpacing = 0.sp,
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.sp,
+    ),
+    bodySmall = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.sp,
+    ),
+    // Button label
+    labelLarge = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.sp,
+    ),
+    // Bottom nav / tab label: 12sp Medium
+    labelMedium = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.sp,
+    ),
+    // Caption / metadata: 11-12sp Regular
+    labelSmall = TextStyle(
+        fontFamily = DmSansFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.2.sp,
+    ),
 )
-val AppTypography = Typography(
 
-    // 👑 App Title (e.g. "DailyZen")
+// Legacy compatibility typography
+val AppTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = AgileFont,
         fontWeight = FontWeight.Medium,
@@ -27,8 +144,6 @@ val AppTypography = Typography(
         lineHeight = 38.sp,
         letterSpacing = 0.sp
     ),
-
-// 🏷️ Section Title / Headings (e.g. "Welcome Back, Kushagra", "Daily Task", "Cycling")
     titleLarge = TextStyle(
         fontFamily = AgileFont,
         fontWeight = FontWeight.SemiBold,
@@ -36,8 +151,6 @@ val AppTypography = Typography(
         lineHeight = 26.sp,
         letterSpacing = 0.6.sp
     ),
-
-// 💬 Subheading / Label Text (e.g. "I am Feeling", "Make the day count!!")
     titleMedium = TextStyle(
         fontFamily = AgileFont,
         fontWeight = FontWeight.Medium,
@@ -45,8 +158,6 @@ val AppTypography = Typography(
         lineHeight = 22.sp,
         letterSpacing = 0.15.sp
     ),
-
-// 📖 Body Text (e.g. longer descriptions or smaller info)
     bodyLarge = TextStyle(
         fontFamily = AgileFont,
         fontWeight = FontWeight.Normal,
@@ -54,8 +165,6 @@ val AppTypography = Typography(
         lineHeight = 20.sp,
         letterSpacing = 0.25.sp
     ),
-
-// 🔢 Emphasis Numbers / Metrics (e.g. "128", "26", "10")
     headlineSmall = TextStyle(
         fontFamily = AgileFont,
         fontWeight = FontWeight.Bold,
@@ -63,8 +172,6 @@ val AppTypography = Typography(
         lineHeight = 28.sp,
         letterSpacing = 0.sp
     ),
-
-// ⚙️ Bottom Navigation & Small Labels (e.g. “home”, “analytics”)
     labelSmall = TextStyle(
         fontFamily = AgileFont,
         fontWeight = FontWeight.Medium,
@@ -72,36 +179,13 @@ val AppTypography = Typography(
         lineHeight = 16.sp,
         letterSpacing = 0.3.sp
     ),
-
-    /* Other default text styles to override
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    )
-    */
-
-
-
-    // 🗓️ Month and Year (e.g. "October 2025")
     displayMedium = TextStyle(
         fontFamily = AgileFont,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
-        lineHeight = (22.sp * 1.2f), // 1.2x for balance
+        lineHeight = (22.sp * 1.2f),
         letterSpacing = 0.sp
     ),
-
-    // 🧭 Day Labels (Mon, Tue, Wed, etc.)
     titleSmall = TextStyle(
         fontFamily = AgileFont,
         fontWeight = FontWeight.Medium,
@@ -109,8 +193,6 @@ val AppTypography = Typography(
         lineHeight = (14.sp * 1.2f),
         letterSpacing = 0.1.sp
     ),
-
-    // 🔢 Date Numbers (1–31)
     bodyMedium = TextStyle(
         fontFamily = AgileFont,
         fontWeight = FontWeight.SemiBold,
@@ -118,8 +200,6 @@ val AppTypography = Typography(
         lineHeight = (16.sp * 1.2f),
         letterSpacing = 0.1.sp
     ),
-
-    // 📍 Small Notes or Subtext (like mood or task count under date)
     labelMedium = TextStyle(
         fontFamily = AgileFont,
         fontWeight = FontWeight.Normal,
