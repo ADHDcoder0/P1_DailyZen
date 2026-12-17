@@ -17,6 +17,7 @@ data class JournalEntryUiItem(
     val timeLabel: String,
     val dateLabel: String,
     val mood: MoodLevel? = null,
+    val imageCount: Int = 0,
 )
 
 @Immutable
@@ -32,10 +33,12 @@ data class JournalListUiState(
 
 @Immutable
 data class WriteJournalUiState(
+    val entryId: Long = 0L,
     val title: String = "",
     val body: String = "",
     val dateTimeLabel: String = "",
     val mood: MoodLevel? = null,
+    val imageUris: List<String> = emptyList(),
     val isSaved: Boolean = false,
 )
 

@@ -1,132 +1,112 @@
 package com.example.dailyzen.feature.journal.ui
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.dailyzen.domain.repository.JournalEntryRepository
 import com.example.dailyzen.ui.components.MoodLevel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class JournalViewModel @Inject constructor() : ViewModel() {
+class JournalViewModel internal constructor(
+    private val journalEntryRepository: JournalEntryRepository,
+    private val clockMillis: () -> Long,
+) : ViewModel() {
 
-    private val _listState = MutableStateFlow(
+    @Inject
+    constructor(
+        journalEntryRepository: JournalEntryRepository,
+    ) : this(
+        journalEntryRepository = journalEntryRepository,
+        clockMillis = { System.currentTimeMillis() },
+    )
+
+    private data class ListControls(
+        val selectedTab: JournalTab = JournalTab.Entries,
+        val isSearching: Boolean = false,
+        val searchQuery: String = "",
+    )
+
+    private val controls = MutableStateFlow(ListControls())
+
+    private val entriesFlow = controls.flatMapLatest { state ->
+        val query = state.searchQuery.trim()
+        if (query.isEmpty()) {
+            journalEntryRepository.observeAllEntries()
+        } else {
+            journalEntryRepository.searchEntries(query)
+        }
+    }
+
+    val listState: StateFlow<JournalListUiState> = combine(
+        entriesFlow,
+        controls,
+    ) { entries, uiControls ->
+        val timeFmt = SimpleDateFormat("h:mm a", Locale.US)
+        val dateFmt = SimpleDateFormat("MMMM d", Locale.US)
+        val headerFmt = SimpleDateFormat("EEEE, MMMM d", Locale.US)
+
+        val filtered = when (uiControls.selectedTab) {
+            JournalTab.Ratings -> entries.filter { it.moodRating != null }
+            else -> entries
+        }
+
+        val uiItems = filtered.map { entry ->
+            val timestamp = entry.createdAtMillis.takeIf { it > 0L } ?: clockMillis()
+            JournalEntryUiItem(
+                id = entry.id.toString(),
+                title = entry.title.ifBlank { "Untitled entry" },
+                excerpt = entry.body,
+                timeLabel = timeFmt.format(Date(timestamp)),
+                dateLabel = dateFmt.format(Date(timestamp)),
+                mood = entry.moodRating?.let { rating ->
+                    MoodLevel.entries.find { it.level == rating }
+                },
+                imageCount = entry.images.size,
+            )
+        }
+
         JournalListUiState(
-            dateLabel = SimpleDateFormat("EEEE, MMMM d", Locale.US).format(Date()),
+            isLoading = false,
+            errorMessage = null,
+            dateLabel = headerFmt.format(Date(clockMillis())),
+            selectedTab = uiControls.selectedTab,
+            isSearching = uiControls.isSearching,
+            searchQuery = uiControls.searchQuery,
+            entries = uiItems,
         )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = JournalListUiState(
+            dateLabel = SimpleDateFormat("EEEE, MMMM d", Locale.US).format(Date(clockMillis())),
+        ),
     )
-    val listState: StateFlow<JournalListUiState> = _listState.asStateFlow()
-
-    private val _writeState = MutableStateFlow(
-        WriteJournalUiState(
-            dateTimeLabel = SimpleDateFormat("EEE, MMM d · h:mm a", Locale.US).format(Date()),
-        )
-    )
-    val writeState: StateFlow<WriteJournalUiState> = _writeState.asStateFlow()
-
-    private val _reflectionState = MutableStateFlow(ReflectionUiState())
-    val reflectionState: StateFlow<ReflectionUiState> = _reflectionState.asStateFlow()
 
     fun selectTab(tab: JournalTab) {
-        _listState.update { it.copy(selectedTab = tab) }
+        controls.update { it.copy(selectedTab = tab) }
     }
 
     fun toggleSearch() {
-        _listState.update {
+        controls.update {
             val next = !it.isSearching
             it.copy(isSearching = next, searchQuery = if (next) it.searchQuery else "")
         }
     }
 
     fun updateSearchQuery(query: String) {
-        _listState.update { it.copy(searchQuery = query) }
-    }
-
-    fun prepareNewEntry(prompt: String? = null) {
-        _writeState.value = WriteJournalUiState(
-            title = prompt.orEmpty(),
-            body = "",
-            dateTimeLabel = SimpleDateFormat("EEE, MMM d · h:mm a", Locale.US).format(Date()),
-            mood = null,
-            isSaved = false,
-        )
-    }
-
-    fun updateWriteTitle(title: String) {
-        _writeState.update { it.copy(title = title) }
-    }
-
-    fun updateWriteBody(body: String) {
-        _writeState.update { it.copy(body = body) }
-    }
-
-    fun updateWriteMood(mood: MoodLevel?) {
-        _writeState.update { it.copy(mood = mood) }
-    }
-
-    fun saveEntry() {
-        val draft = _writeState.value
-        if (draft.title.isBlank() && draft.body.isBlank()) return
-        val newItem = JournalEntryUiItem(
-            id = System.currentTimeMillis().toString(),
-            title = draft.title.ifBlank { "Untitled entry" },
-            excerpt = draft.body,
-            timeLabel = SimpleDateFormat("h:mm a", Locale.US).format(Date()),
-            dateLabel = SimpleDateFormat("MMMM d", Locale.US).format(Date()),
-            mood = draft.mood,
-        )
-        _listState.update { it.copy(entries = listOf(newItem) + it.entries) }
-        _writeState.update { it.copy(isSaved = true) }
-    }
-
-    fun startReflection(isMorning: Boolean) {
-        val qs = if (isMorning) DefaultMorningPrompts else DefaultEveningPrompts
-        _reflectionState.value = ReflectionUiState(
-            isMorning = isMorning,
-            questions = qs,
-            answers = List(qs.size) { "" },
-            currentStep = 0,
-            mood = null,
-            isCompleted = false,
-        )
-    }
-
-    fun updateReflectionAnswer(answer: String) {
-        _reflectionState.update { state ->
-            val updated = state.answers.toMutableList()
-            if (state.currentStep in updated.indices) {
-                updated[state.currentStep] = answer
-            }
-            state.copy(answers = updated)
-        }
-    }
-
-    fun setReflectionMood(mood: MoodLevel?) {
-        _reflectionState.update { it.copy(mood = mood) }
-    }
-
-    fun nextReflectionStep() {
-        _reflectionState.update { state ->
-            if (state.isLastStep) {
-                state.copy(isCompleted = true)
-            } else {
-                state.copy(currentStep = state.currentStep + 1)
-            }
-        }
-    }
-
-    fun previousReflectionStep() {
-        _reflectionState.update { state ->
-            if (state.currentStep > 0) {
-                state.copy(currentStep = state.currentStep - 1)
-            } else {
-                state
-            }
-        }
+        controls.update { it.copy(searchQuery = query) }
     }
 }

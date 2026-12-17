@@ -240,10 +240,15 @@ fun JournalListScreen(
                         }
                     } else {
                         items(filteredEntries, key = { it.id }) { entry ->
+                            val photoSuffix = if (entry.imageCount > 0) {
+                                " · ${entry.imageCount} photo${if (entry.imageCount == 1) "" else "s"}"
+                            } else {
+                                ""
+                            }
                             JournalEntryCard(
                                 title = entry.title,
                                 excerpt = entry.excerpt,
-                                timeLabel = "${entry.dateLabel} · ${entry.timeLabel}",
+                                timeLabel = "${entry.dateLabel} · ${entry.timeLabel}$photoSuffix",
                                 mood = entry.mood,
                                 onClick = { onOpenEntry(entry) },
                             )

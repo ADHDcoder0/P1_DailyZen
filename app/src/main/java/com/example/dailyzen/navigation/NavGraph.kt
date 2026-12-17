@@ -187,8 +187,10 @@ fun SetupNavGraph(
                 onNewEntry = {
                     navController.navigate(DailyZenRoute.write())
                 },
-                onOpenEntry = { _ ->
-                    navController.navigate(DailyZenRoute.write())
+                onOpenEntry = { entry ->
+                    navController.navigate(
+                        DailyZenRoute.write(entryId = entry.id.toLongOrNull() ?: 0L)
+                    )
                 },
             )
         }
@@ -198,6 +200,10 @@ fun SetupNavGraph(
                 navArgument("prompt") {
                     type = NavType.StringType
                     defaultValue = ""
+                },
+                navArgument("entryId") {
+                    type = NavType.LongType
+                    defaultValue = 0L
                 },
             ),
         ) {
@@ -215,6 +221,9 @@ fun SetupNavGraph(
                 onSelectMood = vm::updateMood,
                 onSave = vm::saveEntry,
                 onDiscard = { navController.popBackStack() },
+                onAddImageUri = vm::addImageUri,
+                onRemoveImageUri = vm::removeImageUri,
+                onDelete = vm::deleteEntry,
             )
         }
         composable(

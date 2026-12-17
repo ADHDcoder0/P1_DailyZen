@@ -18,7 +18,7 @@ object DailyZenRoute {
     const val Focus = "focus"
     const val SessionComplete = "session_complete/{sessionId}/{elapsedSeconds}/{modeLabel}/{tagLabel}"
     const val Journal = "journal"
-    const val Write = "write?prompt={prompt}"
+    const val Write = "write?prompt={prompt}&entryId={entryId}"
     const val Reflection = "reflection/{period}"
     const val Timeline = "timeline"
     const val MoodTrends = "mood_trends"
@@ -39,12 +39,13 @@ object DailyZenRoute {
         return "session_complete/$sessionId/$elapsedSeconds/$encodedMode/$encodedTag"
     }
 
-    fun write(prompt: String? = null): String {
-        return if (prompt.isNullOrBlank()) {
-            "write?prompt="
+    fun write(prompt: String? = null, entryId: Long = 0L): String {
+        val encodedPrompt = if (prompt.isNullOrBlank()) {
+            ""
         } else {
-            "write?prompt=${URLEncoder.encode(prompt, "UTF-8")}"
+            URLEncoder.encode(prompt, "UTF-8").replace("+", "%20")
         }
+        return "write?prompt=$encodedPrompt&entryId=$entryId"
     }
 
     fun reflection(period: String): String = "reflection/$period"
