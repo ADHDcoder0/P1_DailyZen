@@ -59,6 +59,7 @@ class DailyZenPreferencesDataStore @Inject constructor(
         dataStore.edit { prefs ->
             val updated = transform(prefs.toUserSettings())
             prefs[Keys.SETTINGS_DISPLAY_NAME] = updated.displayName
+            prefs[Keys.SETTINGS_DAILY_FOCUS_GOAL] = updated.dailyFocusGoalMinutes.coerceAtLeast(1)
             prefs[Keys.SETTINGS_FOCUS_DURATION] = updated.focusDurationMinutes.coerceAtLeast(1)
             prefs[Keys.SETTINGS_SHORT_BREAK] = updated.shortBreakMinutes.coerceAtLeast(1)
             prefs[Keys.SETTINGS_LONG_BREAK] = updated.longBreakMinutes.coerceAtLeast(1)
@@ -103,6 +104,9 @@ class DailyZenPreferencesDataStore @Inject constructor(
     private fun Preferences.toUserSettings(): UserSettings =
         UserSettings(
             displayName = this[Keys.SETTINGS_DISPLAY_NAME] ?: "",
+            dailyFocusGoalMinutes = this[Keys.SETTINGS_DAILY_FOCUS_GOAL]
+                ?: this[Keys.ONBOARDING_FOCUS_GOAL_MINUTES]
+                ?: 50,
             focusDurationMinutes = this[Keys.SETTINGS_FOCUS_DURATION] ?: 25,
             shortBreakMinutes = this[Keys.SETTINGS_SHORT_BREAK] ?: 5,
             longBreakMinutes = this[Keys.SETTINGS_LONG_BREAK] ?: 15,
@@ -140,6 +144,7 @@ class DailyZenPreferencesDataStore @Inject constructor(
         val ONBOARDING_REFLECTION_REMINDER = booleanPreferencesKey("onboarding_reflection_reminder")
 
         val SETTINGS_DISPLAY_NAME = stringPreferencesKey("settings_display_name")
+        val SETTINGS_DAILY_FOCUS_GOAL = intPreferencesKey("settings_daily_focus_goal")
         val SETTINGS_FOCUS_DURATION = intPreferencesKey("settings_focus_duration")
         val SETTINGS_SHORT_BREAK = intPreferencesKey("settings_short_break")
         val SETTINGS_LONG_BREAK = intPreferencesKey("settings_long_break")

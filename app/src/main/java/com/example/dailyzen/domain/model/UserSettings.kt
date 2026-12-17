@@ -5,6 +5,7 @@ package com.example.dailyzen.domain.model
  */
 data class UserSettings(
     val displayName: String = "",
+    val dailyFocusGoalMinutes: Int = 50,
     val focusDurationMinutes: Int = 25,
     val shortBreakMinutes: Int = 5,
     val longBreakMinutes: Int = 15,
