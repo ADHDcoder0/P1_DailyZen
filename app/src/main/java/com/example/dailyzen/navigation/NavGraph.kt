@@ -40,6 +40,17 @@ fun SetupNavGraph(
         ) {
             Analytics(navController)
         }
+        composable(
+            route = Screen.Daily.route
+        ) {
+            DailyPages(
+                Title = "Daily",
+                Date = 1,
+                Day = "Today",
+                navController = navController,
+                logo = 0
+            )
+        }
         composable(Screen.Settings.route) {
             Settings()
         }
